@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b6274">
   <title>Sudoku das Cores — Theo</title>
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=29">
   <link rel="manifest" href="manifest-theo.json">
   <link rel="preload" as="image" href="ilustracoes/abertura-vasco.jpg">
   <link rel="apple-touch-icon" href="icone-180.png">
@@ -50,6 +50,7 @@
     <div class="win-body">
       <div class="stars" id="estrelas" role="img"><span>★</span><span>★</span><span>★</span></div>
       <h2 class="win-banner" aria-label="Dia concluído!"><span style="--i:0">D</span><span style="--i:1">i</span><span style="--i:2">a</span><span style="--i:3">&nbsp;</span><span style="--i:4">c</span><span style="--i:5">o</span><span style="--i:6">n</span><span style="--i:7">c</span><span style="--i:8">l</span><span style="--i:9">u</span><span style="--i:10">í</span><span style="--i:11">d</span><span style="--i:12">o</span><span style="--i:13">!</span></h2>
+      <div class="erros-medalha" id="erros-medalha"><small id="erros-pre"></small><div class="erros-linha"><b id="erros-n">0</b><span id="erros-txt"></span></div></div>
       <div class="prizes" id="premios" aria-hidden="true"></div>
       <button class="next win-next" id="ate-amanha" type="button">Até amanhã <span aria-hidden="true">🌙</span></button>
     </div>
@@ -75,10 +76,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="jogos-revisados.js"></script>
   <script src="logica.js"></script>
-  <script src="recados.js?v=2"></script>
-  <script src="nuvem.js?v=2"></script>
-  <script src="conversa.js?v=2"></script>
-  <script src="app.js?v=19"></script>
+  <script src="recados.js?v=3"></script>
+  <script src="nuvem.js?v=4"></script>
+  <script src="conversa.js?v=3"></script>
+  <script src="app.js?v=20"></script>
   <script>
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   // Pareamento (uma vez) e envio dos dados do dia ao celular do pai.

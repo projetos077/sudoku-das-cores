@@ -177,6 +177,12 @@
   }
 
   // Recado enviado: 'enviado' (ainda não ouvido) ou 'ouvido' (ouvido, ou já apagado depois de ouvido).
+  // situacaoDetalhe também diz quando foi ouvido (ms; null se o recado já foi apagado no servidor).
+  async function situacaoDetalhe(id) {
+    const { data, error } = await sb.from('recados').select('ouvido_em').eq('id', id).maybeSingle();
+    if (error) throw error;
+    return { estado: data && !data.ouvido_em ? 'enviado' : 'ouvido', ouvidoEm: data && data.ouvido_em ? Date.parse(data.ouvido_em) : null };
+  }
   async function situacao(id) {
     const { data, error } = await sb.from('recados').select('ouvido_em').eq('id', id).maybeSingle();
     if (error) throw error;
@@ -215,5 +221,5 @@
     iniciar, quemSou: () => eu, criarFamilia, novoCodigo, criancaEntrou, entrarFamilia, codigoPai, entrarComoPai,
     sincronizar, lerPartidas, lerDias, ouvir, podeAvisar, ativarAvisos, reiniciarDia, reinicio,
   };
-  window.Recados = { deQuem, tocar, gravar, enviar, situacao, podeGravar, APAGAR_APOS_OUVIR_MS };
+  window.Recados = { deQuem, tocar, gravar, enviar, situacao, situacaoDetalhe, podeGravar, APAGAR_APOS_OUVIR_MS };
 })();

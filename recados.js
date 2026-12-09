@@ -56,6 +56,8 @@
   const enviar = (de, blob) => guardar(de, blob); // devolve o id
   const situacao = id => operar('readonly', s => s.get(id)).then(r => (r && !r.ouvido_em ? 'enviado' : 'ouvido'));
 
+  const situacaoDetalhe = id => operar('readonly', s => s.get(id)).then(x => ({ estado: x && !x.ouvido_em ? 'enviado' : 'ouvido', ouvidoEm: x && x.ouvido_em || null }));
+
   const podeGravar = () => !!(navigator.mediaDevices && window.MediaRecorder);
-  window.Recados = { deQuem, tocar, gravar, enviar, situacao, podeGravar, APAGAR_APOS_OUVIR_MS };
+  window.Recados = { deQuem, tocar, gravar, enviar, situacao, situacaoDetalhe, podeGravar, APAGAR_APOS_OUVIR_MS };
 })();

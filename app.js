@@ -279,11 +279,18 @@
     for (let i = 0; i < 16; i++) { const c = document.createElement('i'); c.className = 'coin'; c.style.cssText = `--w:${.4+i*.12}s;--x:${r(-120,140)}px;--y:${r(-260,-140)}px`; fx.append(c); }
   }
 
+  const LIMITE_ERROS_SUAVE = L.LIMITE_ERROS; // até aqui a frase é "Somente N erros"
   function vitoria(est, partidas) {
     mostrar('tela-vitoria');
     const tv = $('#tela-vitoria'), fx = tv.querySelector('.fx');
     [...$('#estrelas').children].forEach((s, i) => s.classList.toggle('off', i >= est.total));
     $('#estrelas').setAttribute('aria-label', `${est.total} de 3 estrelas`);
+    const erros = partidas.reduce((a, p) => a + p.erros, 0);
+    $('#erros-medalha').classList.toggle('zero', erros === 0);
+    const suave = erros > 0 && erros <= LIMITE_ERROS_SUAVE;
+    $('#erros-n').textContent = erros === 0 ? '✔' : erros;
+    $('#erros-pre').textContent = suave ? 'Somente' : '';
+    $('#erros-txt').textContent = erros === 0 ? 'Nenhum erro!' : suave ? (erros === 1 ? 'erro' : 'erros') : 'erros. Amanhã menos!';
     const estilos = [...new Set(partidas.map(p => p.estilo))];
     $('#premios').replaceChildren(...estilos.map((e, i) => {
       const p = document.createElement('span'); p.className = 'prize'; p.style.setProperty('--i', i);
@@ -329,7 +336,7 @@
     mostrar('tela-recado');
     conversa = conversa || window.Conversa($('#conversa'), {
       eu: 'theo', nomeOutro: 'o papai', inicialOutro: 'P', corOutro: '#4b8197', inicialEu: 'T',
-      som: q => ({ gravar: () => tom(659), enviado: () => { tom(784); tom(1047, .12); }, ouvido: () => [659, 784, 1047].forEach((f, i) => tom(f, i * .12, .3)), apagar: () => tom(330) })[q](),
+      som: q => ({ gravar: () => tom(659), enviado: () => { tom(784); tom(1047, .12); }, ouvido: () => [659, 784, 1047].forEach((f, i) => tom(f, i * .12, .3)), apagar: () => tom(330), chegou: () => { tom(880); tom(1175, .14); } })[q](),
       aoOuvido: () => vibrar([60, 40, 120]),
     });
     conversa.atualizar();

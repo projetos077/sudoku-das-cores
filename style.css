@@ -396,3 +396,31 @@ body { overflow:hidden; -webkit-tap-highlight-color:transparent; user-select:non
 @media (prefers-reduced-motion:reduce) { .node-bau,.node-bau::before,.bau-grande,.bau-sombra { animation:none } }
 .bau-screen .wood-title { position:relative; z-index:6; transition:margin .4s }
 .bau-screen.aberto .wood-title { margin-bottom:0 }
+
+.erros-medalha { display:flex; flex-direction:column; align-items:center; gap:2px; margin-top:12px; padding:6px 20px 8px 12px; border:3px solid #945020; border-radius:26px; background:#fff4d7; color:#173b54; box-shadow:0 4px 0 #6d3a17; opacity:0 }
+.erros-medalha b { display:grid; place-items:center; width:46px; height:46px; border-radius:50%; border:3px solid #fff; background:radial-gradient(circle at 35% 30%,#ff8a7e,#ed473b); box-shadow:0 3px 0 #a3241a; color:#fff; font-size:26px }
+.erros-medalha span { font-size:17px; font-weight:900; text-align:left; line-height:1.1 }
+.erros-medalha.zero b { background:radial-gradient(circle at 35% 30%,#8cf0a0,#19c83d); box-shadow:0 3px 0 #0e6b22 }
+.win-screen.party .erros-medalha { animation:prizeIn .5s cubic-bezier(.2,.9,.3,1.5) 1.9s forwards }
+@media (prefers-reduced-motion:reduce) { .erros-medalha { opacity:1 } }
+.erros-medalha small { font-size:15px; font-weight:900; color:#945020; line-height:1 }
+.erros-medalha small:empty { display:none }
+.erros-linha { display:flex; align-items:center; gap:10px }
+.erros-medalha b { width:54px; height:54px; font-size:32px }
+
+/* Cores dos recados: quem não lê entende pela cor. Amarelo vivo = novo para ouvir; cinza = já ouvido (vai sumir);
+   no que eu mandei: cinza = enviando, amarelo = esperando, verde forte = ouviram. O anel enche até apagar (15 s). */
+.wa-jogo .wa-linha.outro .wa-bolha:not(.ouvida) { border-color:#ffb300; background:linear-gradient(135deg,#fff6bf,#ffd84d); box-shadow:0 3px 0 #d99a00,0 0 0 0 #ffb30088; animation:recadoNovo 1.4s ease-in-out infinite }
+.wa-jogo .wa-linha.outro .wa-bolha:not(.ouvida) .wa-play { background:linear-gradient(#ff9a4a,#e9501f); box-shadow:0 3px 0 #a5340f }
+.wa-jogo .wa-linha.outro .wa-bolha.ouvida { border-color:#d5dadc; background:#eef0f1; box-shadow:0 3px 0 #c3c9cb }
+.wa-jogo .wa-linha.outro .wa-bolha.ouvida .wa-play { background:linear-gradient(#a7b2b5,#7f8c90); box-shadow:0 3px 0 #5d696d }
+@keyframes recadoNovo { 50% { box-shadow:0 3px 0 #d99a00,0 0 0 9px #ffb30044 } }
+.wa-jogo .wa-linha.eu[data-estado="enviando"] .wa-bolha { background:#eceff1; border-color:#d5dadc; box-shadow:0 3px 0 #c3c9cb }
+.wa-jogo .wa-linha.eu[data-estado="enviado"] .wa-bolha { background:#fff3c4; border-color:#ffc94a; box-shadow:0 3px 0 #e0a926 }
+.wa-jogo .wa-linha.eu[data-estado="erro"] .wa-bolha { background:#ffdcd8; border-color:#f09a92; box-shadow:0 3px 0 #d1655a }
+.wa-jogo .wa-linha.eu[data-estado="ouvido"] .wa-bolha { background:linear-gradient(135deg,#b9f6c1,#5fdc7a); border-color:#1fa84a; box-shadow:0 3px 0 #168a39,0 0 0 0 #2fd45f88; animation:ouviuBrilho 1.2s ease-out 3 }
+.wa-jogo .wa-linha.eu[data-estado="ouvido"] .wa-play { background:linear-gradient(#34d36b,#14943b); box-shadow:0 3px 0 #0d6f2a }
+@keyframes ouviuBrilho { 0% { transform:scale(.97); box-shadow:0 3px 0 #168a39,0 0 0 0 #2fd45faa } 40% { transform:scale(1.03) } 100% { transform:none; box-shadow:0 3px 0 #168a39,0 0 0 18px #2fd45f00 } }
+.wa-conta.count { color:#fff; font-size:15px; text-shadow:0 1px 2px #000a; background:conic-gradient(#ff5a3c var(--p,0%),#ffe1b0 0); border:3px solid #fff; box-shadow:0 2px 0 #0003 }
+.wa-linha.sumindo { transform:scale(.8) }
+@media (prefers-reduced-motion:reduce) { .wa-jogo .wa-bolha { animation:none!important } }

@@ -45,7 +45,7 @@
       </div>`;
     const msgs = raiz.querySelector('.wa-msgs'), barra = raiz.querySelector('.wa-barra'), aviso = raiz.querySelector('.wa-aviso');
     const els = new Map(); // chave da bolha → elemento (assim tocar não é interrompido ao atualizar)
-    let parar = null, inicio = 0, relogio = null, tocando = null, ultimoTotal = 0;
+    let parar = null, inicio = 0, relogio = null, tocando = null, ultimoTotal = 0, contagem = [], vistos = null;
 
     const avisar = t => { aviso.textContent = t || ''; aviso.hidden = !t; };
     const fase = f => { barra.dataset.estado = f; };
@@ -136,14 +136,24 @@
         // Situação dos meus: pergunta só pelos que ainda não foram ouvidos.
         for (const m of meus) {
           if (m.id == null || m.estado === 'ouvido' || !R().situacao) continue;
-          let sit = null;
-          try { sit = await R().situacao(m.id); } catch { /* sem rede: fica como está */ }
-          if (sit && sit !== m.estado) {
-            if (sit === 'ouvido' && m.estado === 'enviado') { som('ouvido'); aoOuvido(); }
-            m.estado = sit;
+          let det = null;
+          try { det = R().situacaoDetalhe ? await R().situacaoDetalhe(m.id) : { estado: await R().situacao(m.id), ouvidoEm: null }; } catch { /* sem rede: fica como está */ }
+          if (det && det.estado && det.estado !== m.estado) {
+            if (det.estado === 'ouvido' && m.estado === 'enviado') { som('ouvido'); aoOuvido(); }
+            m.estado = det.estado;
+            // Quando foi ouvido (hora do servidor). Se o recado já sumiu de lá, dá uns 6 s para ver a festa antes de apagar.
+            if (det.estado === 'ouvido') m.ouvidoEm = det.ouvidoEm || Date.now() - R().APAGAR_APOS_OUVIR_MS + 6000;
             loja('readwrite', s => s.put(m)).catch(() => {});
           }
         }
+        // O que eu mandei também some 15 s depois de ouvido (igual ao recebido).
+        const agora = Date.now(), vencidos = meus.filter(m => m.estado === 'ouvido' && m.ouvidoEm && agora - m.ouvidoEm >= R().APAGAR_APOS_OUVIR_MS);
+        for (const m of vencidos) if (m.chave != null) await loja('readwrite', s => s.delete(m.chave)).catch(() => {});
+        meus = meus.filter(m => !vencidos.includes(m));
+        contagem = meus.filter(m => m.estado === 'ouvido' && m.ouvidoEm && m.chave != null);
+        const novos = recebidos.filter(r => !r.ouvido_em && vistos && !vistos.has('r' + r.id));
+        vistos = new Set(recebidos.map(r => 'r' + r.id));
+        if (novos.length) { som('chegou'); aoOuvido(); }
         const itens = [
           ...recebidos.map(r => ({ chave: 'r' + r.id, tipo: 'recebido', t: r.criado_em || r.criado, r })),
           ...meus.map(m => ({ chave: 'm' + m.chave, tipo: 'meu', t: m.criado, m })),
@@ -211,6 +221,16 @@
     barra.querySelector('.wa-lixo').onclick = () => terminar(false);
 
     setInterval(() => { if (raiz.offsetParent) atualizar(); }, ATUALIZAR_MS);
+    setInterval(() => {
+      const t = Date.now(), total = R().APAGAR_APOS_OUVIR_MS;
+      contagem.forEach(m => {
+        const el = els.get('m' + m.chave);
+        if (!el) return;
+        const resta = Math.max(0, total - (t - m.ouvidoEm)), conta = el.querySelector('.wa-conta');
+        conta.hidden = false; conta.textContent = Math.ceil(resta / 1000); conta.style.setProperty('--p', (1 - resta / total) * 100 + '%');
+        if (!resta && !m.apagando) { m.apagando = true; el.classList.add('sumindo'); setTimeout(async () => { await loja('readwrite', s => s.delete(m.chave)).catch(() => {}); atualizar(); }, 450); }
+      });
+    }, 250);
     atualizar();
     return { atualizar };
   }

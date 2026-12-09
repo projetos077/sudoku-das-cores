@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#075a6d">
   <title>SUDOKU - THEO · painel do pai</title>
   <link rel="stylesheet" href="style.css?v=2">
-  <link rel="stylesheet" href="pai.css?v=4">
+  <link rel="stylesheet" href="pai.css?v=5">
   <link rel="manifest" href="manifest-pai.json">
   <link rel="apple-touch-icon" href="icone-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,8 +14,10 @@
 </head>
 <body>
   <section class="phone parent-screen active" aria-label="Painel do pai">
-    <div class="parent-top"><svg class="vasco" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="vasco-c"><circle cx="16" cy="16" r="15"/></clipPath></defs><g clip-path="url(#vasco-c)"><rect width="32" height="32" fill="#111"/><path d="M-4 30 30-4 38 4 4 38z" fill="#fff"/><path d="M20.4 11.6l-1.4-4.4h6l-1.4 4.4 4.4-1.4v6l-4.4-1.4 1.4 4.4h-6l1.4-4.4-4.4 1.4v-6z" fill="#e0262b"/></g><circle cx="16" cy="16" r="15" fill="none" stroke="#fff" stroke-width="1.5"/></svg><b id="titulo">SUDOKU - THEO</b><small id="data"></small><button class="p-tudo" id="recolher-tudo" type="button" aria-label="Recolher todos os blocos">⇕</button></div>
-    <div class="parent-body">
+    <div class="parent-top"><svg class="vasco" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="vasco-c"><circle cx="16" cy="16" r="15"/></clipPath></defs><g clip-path="url(#vasco-c)"><rect width="32" height="32" fill="#111"/><path d="M-4 30 30-4 38 4 4 38z" fill="#fff"/><path d="M20.4 11.6l-1.4-4.4h6l-1.4 4.4 4.4-1.4v6l-4.4-1.4 1.4 4.4h-6l1.4-4.4-4.4 1.4v-6z" fill="#e0262b"/></g><circle cx="16" cy="16" r="15" fill="none" stroke="#fff" stroke-width="1.5"/></svg><b id="titulo">Theo</b><small id="data"></small></div>
+    <p class="p-note p-aviso" id="aviso" hidden></p>
+    <div class="parent-body" id="corpo">
+      <!-- Primeira vez: ligar ao celular do Theo -->
       <div class="p-card" id="parear" hidden><h3>Ligar ao celular do Theo</h3>
         <p class="p-empty" id="parear-passo">Gere um código e digite no celular do Theo, na tela "Celular do papai".</p>
         <div class="p-stars" id="codigo" hidden></div>
@@ -26,47 +28,68 @@
           <button class="next p-rec" id="recuperar" type="button">Entrar com o código</button>
         </div>
       </div>
-      <div class="p-card" id="cartao-outro" hidden><h3>Ligar outro aparelho do pai</h3>
-        <p class="p-empty" id="outro-texto">Para usar o painel em outro celular ou login, gere um código e digite lá, em "Já uso este painel em outro lugar".</p>
-        <div class="p-stars" id="cod-outro" hidden></div>
-        <button class="next p-rec" id="gerar-outro" type="button">Gerar código</button>
+
+      <!-- 1 · Resumo -->
+      <div class="aba" id="aba-resumo">
+        <div class="p-hero"><div class="sup" id="h-sup"></div><h2 id="h-titulo"></h2><p id="h-texto"></p><span class="pill" id="h-pill"></span></div>
+        <div class="p-k3" id="k3"></div>
+        <div class="p-card"><h3>Para ficar de olho</h3><div id="atencao"></div></div>
+        <div class="p-card"><h3>Últimos 14 dias <small>estrelas</small></h3><div class="p-sem" id="sem14"></div>
+          <div class="p-leg"><span><i style="background:#1f9c45"></i>3★</span><span><i style="background:#bfe8c9"></i>2★</span><span><i style="background:#ffe08a"></i>1★ ou incompleto</span><span><i class="ponto"></i>jogo com muitos erros</span></div></div>
       </div>
-      <div class="p-card" id="cartao-avisos" hidden><h3>Avisos</h3>
-        <p class="p-empty" id="avisos-texto">Receba um aviso quando chegar recado do Theo ou ele terminar o dia.</p>
-        <button class="next p-rec" id="ativar-avisos" type="button">🔔 Ativar avisos</button>
+
+      <!-- 2 · Evolução -->
+      <div class="aba" id="aba-evolucao" hidden>
+        <div class="p-chips" id="periodo" role="group" aria-label="Período"><button type="button" data-v="7">7 dias</button><button type="button" data-v="30">30 dias</button><button type="button" data-v="0">Tudo</button></div>
+        <div class="p-card"><h3>Erros por dia <small>menos é melhor</small></h3><svg id="g-erros" role="img" aria-label="Erros por dia"></svg><p class="p-nota" id="n-erros"></p><span class="p-conf" id="c-erros"></span></div>
+        <div class="p-card"><h3>Tempo por jogo <small>cada ponto é um jogo</small></h3><svg id="g-tempo" role="img" aria-label="Tempo por jogo"></svg><p class="p-nota" id="n-tempo"></p><span class="p-conf" id="c-tempo"></span></div>
+        <div class="p-card"><h3>Detalhes <small id="d-sub">poucos dados</small></h3><div id="detalhes"></div></div>
       </div>
-      <div class="p-card p-topo"><div><b id="seguidos">0</b><span>dias verdes seguidos</span></div><div class="p-mes" id="resumo-mes"></div><p class="p-recorde" id="recorde" hidden></p></div>
-      <div class="p-card" id="calendario" data-recolher>
-        <div class="cal-nav"><button type="button" id="mes-antes" aria-label="Mês anterior">‹</button><h3 id="mes-nome"></h3><button type="button" id="mes-depois" aria-label="Próximo mês">›</button></div>
-        <div class="cal-grade" id="cal-grade"></div>
-        <p class="cal-legenda"><span class="d-verde">✓</span> completo <span class="d-amarelo">◐</span> incompleto <span class="d-cinza">–</span> não jogou <i class="cal-aviso"></i> mais de <b id="limite-aviso"></b> erros num jogo<br><i class="cal-seta melhor">▲</i> mais rápido que o dia anterior <i class="cal-seta pior">▼</i> mais lento 🏆 melhor tempo</p>
+
+      <!-- 3 · Dias -->
+      <div class="aba" id="aba-dias" hidden>
+        <div class="p-card"><div class="p-nav"><button type="button" id="mes-antes" aria-label="Mês anterior">‹</button><h3 id="mes-nome"></h3><button type="button" id="mes-depois" aria-label="Próximo mês">›</button></div>
+          <div class="p-cal" id="cal-grade"></div>
+          <div class="p-leg"><span><i style="background:#1f9c45"></i>3★</span><span><i style="background:#bfe8c9"></i>2★</span><span><i style="background:#ffe08a"></i>1★ ou incompleto</span><span><i style="background:#e7e3da"></i>não jogou</span><span><i class="ponto"></i>mais de <b id="limite-aviso"></b> erros num jogo</span></div></div>
+        <div class="p-card" id="dia-detalhe" hidden></div>
       </div>
-      <div class="p-card" id="dia-detalhe" data-recolher hidden><div id="dia-conteudo"></div></div>
-      <div class="p-card" id="grafico" data-recolher hidden><h3>Evolução</h3>
-        <div class="g-kpis" id="g-kpis"></div>
-        <div class="g-filtros">
-          <div class="g-seg" id="g-medida" role="group" aria-label="O que mostrar"><button type="button" data-v="tempo">Tempo</button><button type="button" data-v="erros">Erros</button><button type="button" data-v="estrelas">Estrelas</button></div>
-          <div class="g-seg" id="g-periodo" role="group" aria-label="Período"><button type="button" data-v="7">7 dias</button><button type="button" data-v="30">30 dias</button><button type="button" data-v="0">Tudo</button></div>
+
+      <!-- 4 · Recados e ajustes -->
+      <div class="aba" id="aba-recados" hidden>
+        <div class="p-card" id="cartao-recados"><h3 class="rc-titulo"><span class="avatar" style="background:#bf6234">T</span>Recados do Theo</h3><div class="wa-caixa wa-jogo p-conversa" id="conversa"></div><p class="p-note">Cada áudio é apagado 15 s depois de ouvido.</p></div>
+        <div class="p-card" id="cartao-avisos" hidden><h3>Avisos</h3>
+          <p class="p-empty" id="avisos-texto">Receba um aviso quando chegar recado do Theo ou ele terminar o dia.</p>
+          <button class="next p-rec" id="ativar-avisos" type="button">🔔 Ativar avisos</button>
         </div>
-        <p class="g-titulo" id="g-titulo"></p>
-        <div class="g-area"><svg id="g-svg" role="img"></svg><div class="g-dica" id="g-dica" hidden></div></div>
-        <p class="p-note" id="g-nota"></p>
+        <div class="p-card" id="cartao-outro" hidden><h3>Ligar outro aparelho do pai</h3>
+          <p class="p-empty" id="outro-texto">Para usar o painel em outro celular ou login, gere um código e digite lá, em "Já uso este painel em outro lugar".</p>
+          <div class="p-stars" id="cod-outro" hidden></div>
+          <button class="next p-rec" id="gerar-outro" type="button">Gerar código</button>
+        </div>
       </div>
-      <div class="p-card" id="cartao-recados"><h3 class="rc-titulo"><span class="avatar" style="background:#bf6234">T</span>Recados do Theo</h3><div class="wa-caixa wa-jogo p-conversa" id="conversa"></div><p class="p-note">Cada áudio é apagado 15 s depois de ouvido.</p></div>
-      <p class="p-note" id="aviso" hidden></p>
     </div>
+    <nav class="p-abas" id="abas" aria-label="Seções">
+      <button type="button" data-aba="resumo" class="on"><span>🏠</span>Resumo</button>
+      <button type="button" data-aba="evolucao"><span>📈</span>Evolução</button>
+      <button type="button" data-aba="dias"><span>🗓️</span>Dias</button>
+      <button type="button" data-aba="recados"><span>💬</span>Recados<em id="selo-recados" hidden></em></button>
+    </nav>
   </section>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="logica.js"></script>
-  <script src="recados.js?v=2"></script>
-  <script src="nuvem.js?v=3"></script>
-  <script src="conversa.js?v=2"></script>
+  <script src="analise.js?v=1"></script>
+  <script src="recados.js?v=3"></script>
+  <script src="nuvem.js?v=4"></script>
+  <script src="conversa.js?v=3"></script>
   <script>
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   (async () => {
     'use strict';
-    const L = window.Logica, N = window.Nuvem, $ = s => document.querySelector(s);
+    const L = window.Logica, A = window.Analise, N = window.Nuvem, $ = s => document.querySelector(s);
     const tempo = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
+    const dur = ms => (ms < 60000 ? `${Math.round(ms / 1000)} s` : tempo(ms));
+    const mmss = ms => { const s = Math.round(ms / 1000); return s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+    const num = (v, c = 0) => (v == null ? '–' : v.toFixed(c).replace('.', ','));
     const avisar = t => { $('#aviso').textContent = t; $('#aviso').hidden = false; };
 
     // Simulador (?simulador): sem servidor; lê os dados e recados deste navegador.
@@ -77,7 +100,8 @@
 
     // Primeira vez: gera o código e espera a criança digitar no celular dela.
     if (!eu) {
-      document.querySelectorAll('.parent-body > .p-card').forEach(c => { c.hidden = c.id !== 'parear'; });
+      document.querySelectorAll('.aba, #abas').forEach(c => { c.hidden = true; });
+      $('#parear').hidden = false;
       $('#gerar').addEventListener('click', async () => {
         // Criar família só na primeira vez de verdade: o ícone da Tela de Início não divide o login com o Safari,
         // então um painel "novo" pode ser só o mesmo pai em outro lugar (isso já criou uma família sobrando).
@@ -143,59 +167,162 @@
     }
 
     const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-    const ICONE = { verde: '✓', amarelo: '◐', cinza: '–', vazio: '' };
-    const hora = iso => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    const estrelinhas = n => `<b class="p-est">${'★'.repeat(n)}<span>${'★'.repeat(3 - n)}</span></b>`;
+    const SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+    const EMOJI = { frutas: '🍓', bichos: '🐻', tesouros: '💎', dinos: '🦖', carinhas: '😀', brinquedos: '🧸' };
+    const hhmm = iso => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+    const dm = iso => iso.split('-').reverse().slice(0, 2).join('/');
     const hoje = L.dataLocal();
-    let dados = { jogos: [], dias: [] }, mapa = {}, mes = new Date(hoje + 'T12:00:00'), escolhido = null;
+    let dados = { jogos: [], dias: [] }, mapa = {}, serie = [], mediaTempoMs = 0, mes = new Date(hoje + 'T12:00:00'), escolhido = null, periodo = 30;
     mes.setDate(1);
     $('#limite-aviso').textContent = L.AVISO_ERROS_JOGO;
+    const estrelasDe = etapa => (dados.dias.find(d => d.etapa === etapa) || {}).estrelas || 0;
+    const foraDia = d => d.jogos.some(j => A.fora(j, mediaTempoMs));
 
-    function desenhar() {
-      mapa = L.mapaDias(dados.jogos, dados.dias);
-      const n = L.sequenciaVerde(mapa, hoje), tp = L.tempos(mapa);
-      $('#recorde').hidden = !tp.melhor;
-      if (tp.melhor) $('#recorde').innerHTML = `🏆 Melhor tempo: <b>${tempo(tp.melhor.mediaMs)}</b> por jogo · ${tp.melhor.data.split('-').reverse().slice(0, 2).join('/')}`;
-      $('#seguidos').textContent = n;
+    // ---------- abas ----------
+    function irPara(aba) {
+      document.querySelectorAll('.aba').forEach(a => { a.hidden = a.id !== 'aba-' + aba; });
+      document.querySelectorAll('#abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === aba));
+      $('#corpo').scrollTop = 0;
+      if (aba === 'recados') conversa.atualizar();
+    }
+    $('#abas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) irPara(b.dataset.aba); });
+    const abrirDia = data => { escolhido = data; mes = new Date(data + 'T12:00:00'); mes.setDate(1); desenhar(); irPara('dias'); };
+
+    // ---------- 1 · Resumo ----------
+    function resumo() {
+      const datas = Object.keys(mapa).sort(), jogados = datas.length;
       $('#data').textContent = hoje.split('-').reverse().join('/');
-      // Calendário do mês: semanas começando no domingo.
+      if (!jogados) {
+        $('#h-sup').textContent = 'Ainda sem jogos'; $('#h-titulo').textContent = 'O Theo ainda não jogou'; $('#h-texto').textContent = 'Quando ele terminar a primeira partida, os números aparecem aqui.'; $('#h-pill').hidden = true;
+        $('#k3').innerHTML = ''; $('#atencao').innerHTML = '<p class="p-empty">Nada por aqui ainda.</p>'; $('#sem14').innerHTML = ''; return;
+      }
+      // dias desde o primeiro jogo (hoje só conta se jogou)
+      let periodoDias = 0; for (const d = new Date(datas[0] + 'T12:00:00'); L.dataLocal(d) <= hoje; d.setDate(d.getDate() + 1)) if (L.dataLocal(d) < hoje || mapa[hoje]) periodoDias++;
+      const medT = A.mediana(dados.jogos.map(j => j.duracaoMs)), medE = A.mediana(serie.map(d => d.erros)), seq = L.sequenciaVerde(mapa, hoje), tend = A.tendencia(serie);
+      const dirE = A.direcao(tend && tend.erros), dirT = A.direcao(tend && tend.tempo);
+      let titulo = jogados === periodoDias ? 'Jogou todos os dias' : `Jogou ${jogados} de ${periodoDias} dias`, texto = `Mediana de <b>${num(medT / 1000)} s por jogo</b> e <b>${num(medE)} erros por dia</b>. `;
+      if (!tend) texto += 'Ainda são poucos dias: os números vão mudar bastante.';
+      else if (dirE === 'indefinida' && dirT === 'indefinida') { titulo += ', num ritmo estável'; texto += 'Ainda é cedo para falar em melhora: a diferença entre o começo e o fim cabe na variação normal.'; }
+      else texto += [dirE !== 'indefinida' && `Os erros por dia ${dirE === 'caiu' ? 'caíram' : 'subiram'} (${num(tend.erros.ini)} → ${num(tend.erros.fim)}).`, dirT !== 'indefinida' && `O tempo por jogo ${dirT === 'caiu' ? 'caiu' : 'subiu'} (${num(tend.tempo.ini / 1000)} s → ${num(tend.tempo.fim / 1000)} s).`].filter(Boolean).join(' ');
+      $('#h-sup').textContent = `Em ${serie.length} dia${serie.length > 1 ? 's' : ''} de jogo`; $('#h-titulo').textContent = titulo; $('#h-texto').innerHTML = texto;
+      $('#h-pill').hidden = false; $('#h-pill').textContent = seq > 1 ? `${seq} dias completos seguidos` : `${jogados} de ${periodoDias} dias jogados`;
+      $('#k3').innerHTML = `<div><span>Dias</span><b>${jogados}/${periodoDias}</b><i>jogados</i></div><div><span>Tempo por jogo</span><b>${num(medT / 1000)} s</b><i>mediana</i></div><div><span>Erros por dia</span><b>${num(medE)}</b><i>mediana</i></div>`;
+
+      // Para ficar de olho: jogos fora do padrão e limite de rapidez que não diferencia os dias.
+      const foras = dados.jogos.filter(j => A.fora(j, mediaTempoMs)).sort((a, b) => b.fim.localeCompare(a.fim)).slice(0, 2);
+      let h = foras.map(j => `<div class="p-ins"><div class="ic" style="background:#fdeceb">⚠️</div><div><h4>Dia ${j.etapa}, jogo ${j.partida} fora do padrão</h4><p>${j.erros} erro${j.erros === 1 ? '' : 's'} e ${dur(j.duracaoMs)}; a mediana é ${num(medT / 1000)} s. Vale perguntar ao Theo o que aconteceu.</p><button type="button" class="acao" data-dia="${L.dataDe(j.fim)}">Abrir o dia ${j.etapa} →</button></div></div>`).join('');
+      if (!foras.length) h += '<div class="p-ins"><div class="ic" style="background:#e4f3e8">✅</div><div><h4>Nenhum jogo fora do padrão</h4><p>Nenhuma partida teve erros demais ou durou muito mais que o normal.</p></div></div>';
+      const lim = A.limites(serie, L.LIMITE_MEDIA_MS / 1000);
+      if (lim.length > 1 && lim[0].de >= 7 && lim[0].dias / lim[0].de >= 0.9) {
+        h += `<div class="p-ins"><div class="ic" style="background:#fff3c4">⭐</div><div><h4>A estrela Rapidez não diferencia os dias</h4><p>Ele a ganha em ${lim[0].dias} de ${lim[0].de} dias. Quantos dias ganhariam com cada limite (média por jogo):</p><div class="p-lim">${lim.map((x, i) => `<span class="${i ? '' : 'atual'}">${x.s} s${i ? '' : ' hoje'}</span><div class="b"><i style="width:${x.dias / x.de * 100}%"></i></div><span class="v">${x.dias}/${x.de}</span>`).join('')}</div><p class="p-sug">A escolha do limite é sua; hoje ele fica em <code>LIMITE_MEDIA_MS</code> (logica.js).</p></div></div>`;
+      }
+      $('#atencao').innerHTML = h;
+
+      // Últimos 14 dias de trilha
+      $('#sem14').innerHTML = serie.slice(-14).map(d => {
+        const e = estrelasDe(d.etapa), cls = e ? 'd' + e : 'd1';
+        return `<button type="button" class="${cls}${d.jogos.some(j => j.erros > L.AVISO_ERROS_JOGO) ? ' al' : ''}${d.data === hoje ? ' hj' : ''}" data-dia="${d.data}" aria-label="Dia ${d.etapa}">${d.etapa}<small>${e ? '★'.repeat(e) : '◐'}</small></button>`;
+      }).join('');
+    }
+    $('#aba-resumo').addEventListener('click', e => { const b = e.target.closest('[data-dia]'); if (b) abrirDia(b.dataset.dia); });
+
+    // ---------- 2 · Evolução ----------
+    const NICE = (v, p) => Math.ceil(v / p) * p;
+    function graficoErros(dias) {
+      const W = 338, H = 150, ml = 26, mr = 6, mt = 12, mb = 20, iw = W - ml - mr, ih = H - mt - mb, meta = L.LIMITE_ERROS;
+      const normais = dias.filter(d => !foraDia(d)).map(d => d.erros), MAX = Math.max(meta + 3, NICE(Math.max(0, ...normais), 3)), y = v => mt + ih - Math.min(v, MAX) / MAX * ih, b = iw / dias.length, pulo = Math.ceil(dias.length / 7);
+      let g = '';
+      for (let v = 0; v <= MAX; v += 3) g += `<line class="gr" x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}"/><text class="gx" x="${ml - 5}" y="${y(v) + 3}" text-anchor="end">${v}</text>`;
+      dias.forEach((d, i) => {
+        const x = ml + b * i + b / 2, w = Math.min(18, b * .66), ext = foraDia(d), cor = ext ? '#d13c2f' : d.erros > meta ? '#ffa94d' : '#43c06a', topo = y(d.erros);
+        g += `<g class="alvo" data-dia="${d.data}"><rect x="${ml + b * i}" y="${mt}" width="${b}" height="${ih}" fill="transparent"/><rect x="${x - w / 2}" y="${topo}" width="${w}" height="${Math.max(1, y(0) - topo)}" rx="4" fill="${cor}"><title>Dia ${d.etapa}: ${d.erros} erros</title></rect>`;
+        if (d.erros > MAX) g += `<path d="M${x - w / 2 - 1},${topo + 14} l${w + 2},-5" stroke="#fff" stroke-width="3"/><text x="${x}" y="${topo - 3}" text-anchor="middle" font-size="10" font-weight="900" fill="#b3402f">${d.erros}</text>`;
+        g += '</g>';
+        if ((dias.length - 1 - i) % pulo === 0) g += `<text class="gx" x="${x}" y="${H - 6}" text-anchor="middle">${dm(d.data)}</text>`;
+      });
+      g += `<line class="gm" x1="${ml}" x2="${W - mr}" y1="${y(meta)}" y2="${y(meta)}"/><text x="${W - mr - 2}" y="${y(meta) - 4}" text-anchor="end" font-size="9.5" font-weight="900" fill="#1f7a3a" stroke="#fff" stroke-width="3" paint-order="stroke">meta ${meta}</text>`;
+      const s = $('#g-erros'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.innerHTML = g;
+    }
+    function graficoTempo(dias) {
+      const W = 338, H = 160, ml = 30, mr = 6, mt = 12, mb = 20, iw = W - ml - mr, ih = H - mt - mb;
+      const normais = dias.flatMap(d => d.jogos.filter(j => !A.fora(j, mediaTempoMs)).map(j => j.duracaoMs / 1000)), MAX = Math.max(60, NICE(Math.max(0, ...normais), 30)), y = v => mt + ih - Math.min(v, MAX) / MAX * ih, b = iw / dias.length, pulo = Math.ceil(dias.length / 7);
+      let g = '';
+      for (let v = 0; v <= MAX; v += 30) g += `<line class="gr" x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}"/><text class="gx" x="${ml - 5}" y="${y(v) + 3}" text-anchor="end">${v}s</text>`;
+      dias.forEach((d, i) => {
+        const x = ml + b * i + b / 2, n = d.jogos.length;
+        g += `<g class="alvo" data-dia="${d.data}"><rect x="${ml + b * i}" y="${mt}" width="${b}" height="${ih}" fill="transparent"/>`;
+        d.jogos.forEach((j, k) => { const t = j.duracaoMs / 1000, f = A.fora(j, mediaTempoMs); g += `<circle cx="${x + (k - (n - 1) / 2) * Math.min(1.8, b / 8)}" cy="${y(t)}" r="${f ? 3.6 : 2.6}" fill="${f ? '#d13c2f' : '#2f8fa8'}" opacity="${f ? 1 : .38}"/>`; });
+        g += '</g>';
+        if ((dias.length - 1 - i) % pulo === 0) g += `<text class="gx" x="${x}" y="${H - 6}" text-anchor="middle">${dm(d.data)}</text>`;
+      });
+      const pts = dias.map((d, i) => `${ml + b * i + b / 2},${y(d.medMs / 1000)}`).join(' ');
+      g += `<polyline points="${pts}" fill="none" stroke="#075a6d" stroke-width="2.4" stroke-linejoin="round"/>` + dias.map((d, i) => `<circle cx="${ml + b * i + b / 2}" cy="${y(d.medMs / 1000)}" r="3.4" fill="#fff" stroke="#075a6d" stroke-width="2"/>`).join('');
+      const s = $('#g-tempo'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.innerHTML = g;
+    }
+    function evolucao() {
+      document.querySelectorAll('#periodo button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === periodo)));
+      const corte = periodo ? (() => { const d = new Date(hoje + 'T12:00:00'); d.setDate(d.getDate() - periodo + 1); return L.dataLocal(d); })() : '';
+      const dias = serie.filter(d => d.data >= corte), vazio = !dias.length;
+      ['#g-erros', '#g-tempo'].forEach(s => { $(s).hidden = vazio; });
+      if (vazio) { $('#n-erros').textContent = 'Nenhum dia jogado neste período.'; $('#n-tempo').textContent = ''; $('#c-erros').hidden = $('#c-tempo').hidden = true; $('#detalhes').innerHTML = ''; return; }
+      graficoErros(dias); graficoTempo(dias);
+      const jogosP = dias.flatMap(d => d.jogos), tend = A.tendencia(dias), rotulo = tend ? null : 'Poucos dias para dizer';
+      $('#n-erros').innerHTML = `Mediana de <b>${num(A.mediana(dias.map(d => d.erros)))} por dia</b>. Verde: dentro da meta de ${L.LIMITE_ERROS}. Vermelho: dia com um jogo fora do padrão (um jogo só pesa muito na soma).`;
+      $('#n-tempo').innerHTML = `A linha é a mediana do dia.` + (tend ? ` Do começo ao fim do período: <b>${num(tend.tempo.ini / 1000)} s → ${num(tend.tempo.fim / 1000)} s</b>. ${A.direcao(tend.tempo) === 'subiu' ? 'Pode ser mais cuidado ou tabuleiros diferentes; os dados não separam as duas coisas.' : ''}` : '');
+      const dirE = A.direcao(tend && tend.erros), dirT = A.direcao(tend && tend.tempo);
+      const sE = $('#c-erros'), sT = $('#c-tempo'); sE.hidden = sT.hidden = false;
+      sE.textContent = rotulo || (dirE === 'indefinida' ? 'Tendência: ainda indefinida' : dirE === 'caiu' ? 'Tendência: erros caindo' : 'Tendência: erros subindo');
+      sT.textContent = rotulo || (dirT === 'indefinida' ? 'Tempo estável' : dirT === 'caiu' ? 'Tempo caindo' : 'Subida pequena');
+      // Detalhes: indícios por posição do jogo, estilo e horário, sempre com o selo de confiança.
+      const box = $('#detalhes');
+      if (dias.length < 7) { $('#d-sub').textContent = 'poucos dados'; box.innerHTML = '<p class="p-empty">Com menos de 7 dias ainda não dá para comparar jogos, estilos e horários.</p>'; return; }
+      const d = A.detalhes(jogosP, L.estiloDoJogo), tag = s => `<span class="tag ${s === 'indício' ? 'forte' : ''}">${s}</span>`;
+      $('#d-sub').textContent = `${jogosP.length} jogos`;
+      const linhas = [];
+      if (d.posicao) linhas.push(`<div class="p-det"><span>📌</span><div><b>Jogo ${d.posicao.pos} do dia</b> ${d.posicao.selo === 'sem diferença clara' ? 'não tem mais erros que os outros.' : `tem mais erros (${num(d.posicao.mediaPos, 1)} contra ${num(d.posicao.mediaOutros, 1)} nos outros).`} ${d.posicao.selo === 'sem diferença clara' ? '' : tag(d.posicao.selo)}</div></div>`);
+      const e = d.estilo;
+      linhas.push(`<div class="p-det"><span>🧩</span><div>${e.selo === 'sem diferença clara' || e.selo === 'poucos dados' ? `<b>Estilos de peça:</b> sem diferença clara entre os ${e.total} (cerca de ${e.jogosPorEstilo} jogos de cada).` : `<b>${EMOJI[e.estilo] || ''} ${e.estilo}</b> ${e.medida === 'erros' ? 'tem mais erros' : 'é mais lento'} que os outros estilos. ${tag(e.selo)}`}</div></div>`);
+      linhas.push(`<div class="p-det"><span>🕐</span><div><b>Horário:</b> ${d.horario.selo === 'sem diferença clara' ? 'sem diferença clara entre manhã e tarde.' : d.horario.selo === 'poucos dados' ? 'poucos dados.' : `manhã e tarde diferem. ${tag(d.horario.selo)}`}</div></div>`);
+      box.innerHTML = linhas.join('');
+    }
+    document.querySelectorAll('#periodo button').forEach(b => b.addEventListener('click', () => { periodo = +b.dataset.v; evolucao(); }));
+    ['#g-erros', '#g-tempo'].forEach(s => $(s).addEventListener('click', e => { const g = e.target.closest('[data-dia]'); if (g) abrirDia(g.dataset.dia); }));
+
+    // ---------- 3 · Dias ----------
+    function calendario() {
       const ano = mes.getFullYear(), m = mes.getMonth(), total = new Date(ano, m + 1, 0).getDate();
       $('#mes-nome').textContent = `${MESES[m]} ${ano}`;
-      const conta = { verde: 0, amarelo: 0, cinza: 0, vazio: 0 };
-      const celulas = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(d => `<span class="cal-sem">${d}</span>`);
+      const celulas = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(d => `<span class="dow">${d}</span>`);
       for (let i = 0; i < new Date(ano, m, 1).getDay(); i++) celulas.push('<span></span>');
+      const etapaDe = {}; serie.forEach(d => { etapaDe[d.data] = d.etapa; });
       for (let d = 1; d <= total; d++) {
-        const data = L.dataLocal(new Date(ano, m, d)), estado = L.estadoDoDia(mapa, data, hoje), info = mapa[data];
-        conta[estado]++;
-        celulas.push(`<button type="button" class="cal-dia d-${estado}${data === hoje ? ' hoje' : ''}${data === escolhido ? ' sel' : ''}" data-data="${data}" ${info ? '' : 'disabled'} aria-label="${d}: ${estado}">${d}<small>${ICONE[estado]}</small>${info && info.aviso ? '<i class="cal-aviso"></i>' : ''}${tp.porData[data] && tp.porData[data].seta ? `<i class="cal-seta ${tp.porData[data].seta}">${tp.porData[data].seta === 'melhor' ? '▲' : '▼'}</i>` : ''}${tp.melhor && tp.melhor.data === data ? '<i class="cal-trofeu">🏆</i>' : ''}</button>`);
+        const data = L.dataLocal(new Date(ano, m, d)), estado = L.estadoDoDia(mapa, data, hoje), info = mapa[data], e = estrelasDe(etapaDe[data]);
+        const cls = estado === 'verde' ? 'd' + (e || 1) : estado === 'amarelo' ? 'd1' : estado === 'cinza' ? 'dc' : '';
+        celulas.push(`<button type="button" class="${cls}${data === hoje ? ' hj' : ''}${data === escolhido ? ' sel' : ''}${info && info.aviso ? ' al' : ''}" data-data="${data}" ${info ? '' : 'disabled'} aria-label="${d}: ${estado}">${d}<small>${estado === 'verde' && e ? '★'.repeat(e) : estado === 'amarelo' ? '◐' : ''}</small></button>`);
       }
       $('#cal-grade').innerHTML = celulas.join('');
-      $('#resumo-mes').innerHTML = `<span class="d-verde">${conta.verde}</span> verdes <span class="d-amarelo">${conta.amarelo}</span> amarelos <span class="d-cinza">${conta.cinza}</span> cinzas`;
-      detalhe();
-      grafico();
     }
-
-    // Aba estendida do dia tocado: horário, tempo, erros e nota (estrelas) de cada jogo.
+    // Detalhe do dia: tempo e erros de cada jogo, comparados com o normal.
     function detalhe() {
-      const caixa = $('#dia-detalhe'), info = escolhido && mapa[escolhido];
-      caixa.hidden = !info;
-      if (!info) return;
-      const jogos = info.jogos.slice().sort((a, b) => a.fim.localeCompare(b.fim));
-      const [a, m, d] = escolhido.split('-'), tp = L.tempos(mapa), t = tp.porData[escolhido];
-      const curto = ms => ms < 60000 ? `${Math.round(ms / 1000)} s` : tempo(ms);
-      const comparacao = !t ? '' : `<p class="p-comp">Tempo médio por jogo: <b>${tempo(t.mediaMs)}</b>${tp.melhor.data === escolhido ? ' · 🏆 melhor tempo' : ''}${t.seta ? `<br><span class="${t.seta}">${t.seta === 'melhor' ? '▲' : '▼'} ${curto(Math.abs(t.difMs))} ${t.seta === 'melhor' ? 'mais rápido' : 'mais lento'} que o dia anterior</span>` : ''}</p>`;
-      $('#dia-conteudo').innerHTML = `<h3>${d}/${m}/${a} · ${info.estado === 'verde' ? 'dia completo ' + estrelinhas(info.estrelas) : `incompleto · ${jogos.length} de ${L.JOGOS_POR_DIA} jogos`}</h3>${comparacao}
-        <table><thead><tr><th>Jogo</th><th>Hora</th><th>Tempo</th><th>Erros</th><th>Nota</th></tr></thead><tbody>${jogos.map(j => `<tr>
-          <td>${j.partida}</td><td>${hora(j.fim)}</td><td>${tempo(j.duracaoMs)}</td>
-          <td>${j.erros > L.AVISO_ERROS_JOGO ? `<span class="p-alerta">aviso: ${j.erros} erros</span>` : j.erros}</td><td>${estrelinhas(L.estrelasJogo(j))}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><td>Total</td><td></td><td>${tempo(jogos.reduce((s, j) => s + j.duracaoMs, 0))}</td><td>${jogos.reduce((s, j) => s + j.erros, 0)}</td><td></td></tr></tfoot></table>
-        <button class="next p-rec p-reiniciar" id="reiniciar" type="button">↺ Reiniciar o Dia ${Math.min(...jogos.map(j => j.etapa))}</button>`;
-      $('#reiniciar').onclick = () => reiniciar(Math.min(...jogos.map(j => j.etapa)));
+      const caixa = $('#dia-detalhe'), dia = escolhido && serie.find(d => d.data === escolhido);
+      caixa.hidden = !dia;
+      if (!dia) return;
+      const [a, mm, dd] = dia.data.split('-'), jogos = dia.jogos, fins = jogos.map(j => j.fim).sort(), completo = jogos.length >= L.JOGOS_POR_DIA;
+      const anteriores = serie.filter(d => d.etapa < dia.etapa).slice(-7).flatMap(d => d.jogos.map(j => j.duracaoMs)), medE = A.mediana(serie.map(d => d.erros));
+      const escala = Math.max(90000, ...jogos.map(j => j.duracaoMs)), extremos = jogos.filter(j => A.fora(j, mediaTempoMs));
+      const estrelas = estrelasDe(dia.etapa), dow = SEMANA[new Date(dia.data + 'T12:00:00').getDay()];
+      caixa.innerHTML = `<h3>Dia ${dia.etapa} · ${dow}, ${dd}/${mm}<small>${hhmm(fins[0])} – ${hhmm(fins[fins.length - 1])}</small></h3>
+        <p class="p-sub">${completo ? 'Dia completo ' + (estrelas ? `<b class="p-est">${'★'.repeat(estrelas)}<span>${'★'.repeat(3 - estrelas)}</span></b>` : '') : `Incompleto · ${jogos.length} de ${L.JOGOS_POR_DIA} jogos`}</p>
+        <div class="p-r3"><div><span>Tempo total</span><b>${tempo(jogos.reduce((s, j) => s + j.duracaoMs, 0)).replace(/^0 min /, '')}</b></div><div><span>Mediana por jogo</span><b>${num(dia.medMs / 1000)} s</b><i>${anteriores.length ? `antes: ${num(A.mediana(anteriores) / 1000)} s` : ''}</i></div><div><span>Erros</span><b>${dia.erros}</b><i>mediana: ${num(medE)}</i></div></div>
+        ${jogos.map(j => { const x = A.fora(j, mediaTempoMs), est = L.estiloDoJogo(j.etapa, j.partida); return `<div class="p-jg${x ? ' fora' : ''}"><div class="n">${j.partida}</div><div class="bar"><i style="width:${j.duracaoMs / escala * 100}%"></i></div><div class="t">${mmss(j.duracaoMs)}</div><div class="e">${EMOJI[est] || ''} ${est} · ${j.erros === 0 ? 'sem erros' : `${j.erros} erro${j.erros > 1 ? 's' : ''}`}${j.erros > L.AVISO_ERROS_JOGO ? ' <i class="ponto"></i>' : ''}</div></div>`; }).join('')}
+        ${extremos.length ? `<div class="p-fora">⚠️ Jogo${extremos.length > 1 ? 's' : ''} ${extremos.map(j => j.partida).join(', ')} fora do padrão: ${extremos.map(j => `${j.erros} erros e ${mmss(j.duracaoMs)}`).join('; ')}. Os outros ficaram no normal.</div>` : ''}
+        <button class="p-reiniciar" id="reiniciar" type="button">↺ Reiniciar o Dia ${dia.etapa}</button>`;
+      $('#reiniciar').onclick = () => reiniciar(dia.etapa);
     }
 
     // Reiniciar: apaga o dia escolhido e os seguintes; o Theo joga esse dia de novo, já hoje.
     async function reiniciar(etapa) {
-      const depois = [...new Set(dados.jogos.map(j => j.etapa))].filter(e => e > etapa).length;
+      const depois = serie.filter(d => d.etapa > etapa).length;
       if (!confirm(`Reiniciar o Dia ${etapa}?\n\nApaga os jogos, tempos e estrelas desse dia${depois === 1 ? ' e do dia seguinte' : depois ? ` e dos ${depois} dias seguintes` : ''}. O Theo joga o Dia ${etapa} de novo, já hoje.`)) return;
       try {
         if (simulador) localStorage.setItem('sudoku-cores-theo-v2', JSON.stringify(L.reiniciar(JSON.parse(localStorage.getItem('sudoku-cores-theo-v2')) || L.estadoInicial(), etapa)));
@@ -205,136 +332,45 @@
         avisar(`Dia ${etapa} reiniciado. ${simulador ? '' : 'O celular do Theo atualiza quando o app abrir.'}`);
       } catch { avisar('Não consegui reiniciar. Tente de novo.'); }
     }
-
-    // Evolução: um dia de jogo por ponto. Uma medida por vez (um eixo só), período escolhido, toque mostra o dia.
-    let medida = 'tempo', periodo = 30;
-    const MEDIDAS = {
-      tempo: { titulo: 'Tempo médio por jogo (min) · menor é melhor', valor: d => d.tempoMin, fmt: v => tempo(v * 60000), meta: L.LIMITE_MEDIA_MS / 60000, metaTxt: `meta ${L.LIMITE_MEDIA_MS / 60000} min`, tipo: 'linha', menorMelhor: true },
-      erros: { titulo: 'Erros no dia (soma dos jogos) · menor é melhor', valor: d => d.erros, fmt: v => `${v} erro${v === 1 ? '' : 's'}`, meta: L.LIMITE_ERROS, metaTxt: `limite ${L.LIMITE_ERROS}`, tipo: 'barra', menorMelhor: true },
-      estrelas: { titulo: 'Estrelas do dia (só dias completos)', valor: d => d.estrelas, fmt: v => v == null ? 'dia incompleto' : `${v} estrela${v === 1 ? '' : 's'}`, meta: null, tipo: 'barra', max: 3 },
-    };
-    function serieDias() {
-      const etapas = [...new Set(dados.jogos.map(j => j.etapa))].sort((a, b) => a - b);
-      return etapas.map(e => {
-        const js = dados.jogos.filter(j => j.etapa === e), dia = dados.dias.find(d => d.etapa === e);
-        const fim = dia ? dia.fim : js.map(j => j.fim).sort().pop();
-        return { etapa: e, data: L.dataDe(fim), jogos: js.length, tempoMin: js.reduce((s, j) => s + j.duracaoMs, 0) / js.length / 60000,
-          erros: js.reduce((s, j) => s + j.erros, 0), estrelas: dia ? dia.estrelas : null, aviso: js.some(j => j.erros > L.AVISO_ERROS_JOGO) };
-      });
-    }
-    const dm = iso => iso.split('-').reverse().slice(0, 2).join('/');
-    // Mudança do início para o fim do período: média dos 3 primeiros dias contra a dos 3 últimos.
-    function variacao(vals, menorMelhor) {
-      vals = vals.filter(v => v != null);
-      if (vals.length < 4) return '';
-      const k = Math.min(3, Math.floor(vals.length / 2)), media = a => a.reduce((s, v) => s + v, 0) / a.length;
-      const ini = media(vals.slice(0, k)), fim = media(vals.slice(-k));
-      if (!ini) return '';
-      const pct = Math.round((fim - ini) / ini * 100), melhor = menorMelhor ? pct < 0 : pct > 0;
-      if (Math.abs(pct) < 5) return '<small class="g-var">→ estável</small>';
-      return `<small class="g-var ${melhor ? 'bom' : 'ruim'}">${pct < 0 ? '↓' : '↑'} ${Math.abs(pct)}% ${melhor ? 'melhorou' : 'piorou'}</small>`;
-    }
-    function grafico() {
-      const todos = serieDias();
-      $('#grafico').hidden = !todos.length;
-      if (!todos.length) return;
-      const corte = periodo ? (() => { const d = new Date(hoje + 'T12:00:00'); d.setDate(d.getDate() - periodo + 1); return L.dataLocal(d); })() : '';
-      const dias = todos.filter(d => d.data >= corte);
-      document.querySelectorAll('#g-medida button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === medida)));
-      document.querySelectorAll('#g-periodo button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === periodo)));
-      const media = a => (a = a.filter(v => v != null)).length ? a.reduce((s, v) => s + v, 0) / a.length : null;
-      const est = media(dias.map(d => d.estrelas)), tmed = media(dias.map(d => d.tempoMin)), emed = media(dias.map(d => d.erros));
-      $('#g-kpis').innerHTML = `
-        <div><b>${tmed == null ? '–' : tempo(tmed * 60000)}</b><span>tempo médio por jogo</span>${variacao(dias.map(d => d.tempoMin), true)}</div>
-        <div><b>${emed == null ? '–' : emed.toFixed(1).replace('.', ',')}</b><span>erros por dia</span>${variacao(dias.map(d => d.erros), true)}</div>
-        <div><b>${est == null ? '–' : est.toFixed(1).replace('.', ',') + ' ★'}</b><span>estrelas por dia</span>${variacao(dias.map(d => d.estrelas), false)}</div>
-        <div><b>${dias.filter(d => d.estrelas != null).length}<small>/${dias.length}</small></b><span>dias completos</span></div>`;
-      const M = MEDIDAS[medida], svg = $('#g-svg'), dica = $('#g-dica');
-      $('#g-titulo').textContent = M.titulo;
-      dica.hidden = true;
-      if (!dias.length) { svg.innerHTML = ''; $('#g-nota').textContent = 'Nenhum dia jogado neste período.'; return; }
-      $('#g-nota').textContent = medida === 'erros' ? '● laranja: algum jogo do dia passou de ' + L.AVISO_ERROS_JOGO + ' erros.' : '';
-      const W = 340, H = 190, ml = 34, mr = 8, mt = 12, mb = 26, iw = W - ml - mr, ih = H - mt - mb;
-      const vals = dias.map(M.valor);
-      let max = M.max || Math.max(M.meta || 0, ...vals.filter(v => v != null)) * 1.15 || 1;
-      const passo = M.max ? 1 : [0.5, 1, 2, 5, 10, 20].find(s => max / s <= 5) || 50;
-      max = Math.ceil(max / passo) * passo;
-      const y = v => mt + ih - v / max * ih, banda = iw / dias.length, x = i => ml + banda * i + banda / 2;
-      let g = '';
-      for (let v = 0; v <= max + 1e-9; v += passo) g += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" class="g-grade"/><text x="${ml - 6}" y="${y(v) + 4}" text-anchor="end" class="g-eixo">${medida === 'estrelas' ? v + '★' : +v.toFixed(1)}</text>`;
-      const pulo = Math.ceil(dias.length / 7);
-      dias.forEach((d, i) => { if ((dias.length - 1 - i) % pulo === 0) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" class="g-eixo">${dm(d.data)}</text>`; });
-      if (M.tipo === 'barra') {
-        const w = Math.min(28, banda * .62), r = Math.min(4, w / 2);
-        dias.forEach((d, i) => {
-          const v = vals[i];
-          if (v == null) { g += `<circle cx="${x(i)}" cy="${y(0) - 5}" r="4" class="g-vazio"/>`; return; }
-          const top = y(v), h = y(0) - top;
-          if (h > 0) g += `<path class="g-barra${d.data === escolhido ? ' sel' : ''}" d="M${x(i) - w / 2},${y(0)}V${top + r}q0,-${r} ${r},-${r}h${w - 2 * r}q${r},0 ${r},${r}V${y(0)}z"/>`;
-          if (medida === 'erros' && d.aviso) g += `<circle cx="${x(i)}" cy="${top - 8}" r="4.5" class="g-aviso"/>`;
-        });
-      } else {
-        const pts = dias.map((d, i) => `${x(i)},${y(vals[i])}`).join(' ');
-        g += `<polyline points="${pts}" class="g-linha"/>`;
-        dias.forEach((d, i) => { g += `<circle cx="${x(i)}" cy="${y(vals[i])}" r="${d.data === escolhido ? 6 : 4.5}" class="g-ponto${d.data === escolhido ? ' sel' : ''}"/>`; });
-      }
-      if (M.meta != null) g += `<line x1="${ml}" x2="${W - mr}" y1="${y(M.meta)}" y2="${y(M.meta)}" class="g-meta"/><text x="${ml + 4}" y="${y(M.meta) - 4}" class="g-meta-txt" paint-order="stroke">${M.metaTxt}</text>`;
-      // Rótulo direto só no último ponto (o resto fica no toque).
-      const ult = vals.length - 1;
-      const lado = M.tipo === 'linha' && dias.length > 1;
-      if (vals[ult] != null) g += `<text x="${x(ult) - (lado ? 8 : 0)}" y="${y(vals[ult]) - (medida === 'erros' && dias[ult].aviso ? 16 : 6)}" text-anchor="${lado ? 'end' : 'middle'}" class="g-rotulo">${medida === 'tempo' ? tempo(vals[ult] * 60000) : vals[ult]}</text>`;
-      dias.forEach((d, i) => { g += `<rect x="${ml + banda * i}" y="${mt}" width="${banda}" height="${ih}" class="g-alvo" data-i="${i}"/>`; });
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      svg.setAttribute('aria-label', M.titulo);
-      svg.innerHTML = g;
-      const mostrarDica = i => {
-        const d = dias[i], area = svg.getBoundingClientRect(), esc = area.width / W;
-        dica.innerHTML = `<b>${dm(d.data)} · Dia ${d.etapa}</b>${M.fmt(vals[i])}<small>${d.jogos} de ${L.JOGOS_POR_DIA} jogos · toque para ver o dia</small>`;
-        dica.hidden = false;
-        dica.style.left = Math.max(0, Math.min(area.width - dica.offsetWidth, x(i) * esc - dica.offsetWidth / 2)) + 'px';
-      };
-      svg.querySelectorAll('.g-alvo').forEach(r => {
-        r.addEventListener('pointerenter', () => mostrarDica(+r.dataset.i));
-        r.addEventListener('click', () => { escolhido = dias[+r.dataset.i].data; mes = new Date(escolhido + 'T12:00:00'); mes.setDate(1); desenhar(); $('#dia-detalhe').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
-      });
-      svg.onpointerleave = () => { dica.hidden = true; };
-    }
-    document.querySelectorAll('#g-medida button').forEach(b => b.addEventListener('click', () => { medida = b.dataset.v; grafico(); }));
-    document.querySelectorAll('#g-periodo button').forEach(b => b.addEventListener('click', () => { periodo = +b.dataset.v; grafico(); }));
-
-    // Recolher blocos: ▾ em cada um, ⇕ no topo para todos; o painel lembra o que ficou recolhido.
-    const RECOLHIDOS = 'pai-recolhidos', blocos = [...document.querySelectorAll('[data-recolher]')];
-    const guardados = (() => { try { return JSON.parse(localStorage.getItem(RECOLHIDOS)) || []; } catch { return []; } })();
-    function recolher(card, sim) {
-      card.classList.toggle('recolhido', sim);
-      card.querySelector('.p-recolher').setAttribute('aria-expanded', String(!sim));
-      localStorage.setItem(RECOLHIDOS, JSON.stringify(blocos.filter(b => b.classList.contains('recolhido')).map(b => b.id)));
-      const algumAberto = blocos.some(b => !b.classList.contains('recolhido'));
-      $('#recolher-tudo').setAttribute('aria-label', algumAberto ? 'Recolher todos os blocos' : 'Abrir todos os blocos');
-    }
-    blocos.forEach(card => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'p-recolher'; b.textContent = '▾'; b.setAttribute('aria-label', 'Recolher ou abrir este bloco');
-      b.onclick = () => recolher(card, !card.classList.contains('recolhido'));
-      card.prepend(b);
-      recolher(card, guardados.includes(card.id));
-    });
-    $('#recolher-tudo').onclick = () => { const fechar = blocos.some(b => !b.classList.contains('recolhido')); blocos.forEach(b => recolher(b, fechar)); };
-
     $('#cal-grade').addEventListener('click', e => {
-      const b = e.target.closest('.cal-dia');
+      const b = e.target.closest('button[data-data]');
       if (!b || b.disabled) return;
       escolhido = escolhido === b.dataset.data ? null : b.dataset.data;
-      desenhar();
+      calendario(); detalhe();
       if (escolhido) $('#dia-detalhe').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
-    $('#mes-antes').addEventListener('click', () => { mes.setMonth(mes.getMonth() - 1); desenhar(); });
-    $('#mes-depois').addEventListener('click', () => { mes.setMonth(mes.getMonth() + 1); desenhar(); });
+    $('#mes-antes').addEventListener('click', () => { mes.setMonth(mes.getMonth() - 1); calendario(); });
+    $('#mes-depois').addEventListener('click', () => { mes.setMonth(mes.getMonth() + 1); calendario(); });
 
-    // Recados: a mesma conversa do app do Theo (conversa.js).
-    const conversa = window.Conversa($('#conversa'), { eu: 'pai', nomeOutro: 'o Theo', inicialOutro: 'T', corOutro: '#bf6234', inicialEu: 'P' });
+    // ---------- 4 · Recados ----------
+    // Sons iguais aos do app do Theo: gravar, enviado, ouvido (o Theo ouviu o meu recado), apagar e chegou (recado novo).
+    let ac;
+    const tom = (f, t = 0, d = .25, vol = .18) => {
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t;
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(vol, s + .02); g.gain.exponentialRampToValueAtTime(.001, s + d);
+        o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d + .05);
+      } catch { /* sem som no aparelho */ }
+    };
+    const SONS = { gravar: () => tom(659), enviado: () => { tom(784); tom(1047, .12); }, ouvido: () => [659, 784, 1047].forEach((f, i) => tom(f, i * .12, .3)), apagar: () => tom(330), chegou: () => { tom(880); tom(1175, .14); } };
+    const conversa = window.Conversa($('#conversa'), { eu: 'pai', nomeOutro: 'o Theo', inicialOutro: 'T', corOutro: '#bf6234', inicialEu: 'P', som: q => SONS[q] && SONS[q](), aoOuvido: () => navigator.vibrate && navigator.vibrate([60, 40, 120]) });
+    async function selo() {
+      try { const n = (await window.Recados.deQuem('theo')).filter(r => !r.ouvido_em).length; $('#selo-recados').hidden = !n; $('#selo-recados').textContent = n; } catch { /* sem rede */ }
+    }
 
-    const atualizar = async () => { try { dados = simulador ? local() : await carregar(); escolhido ||= dados.jogos.map(j => L.dataDe(j.fim)).sort().pop() || null; desenhar(); } catch { avisar('Não consegui carregar os dados.'); } };
+    function desenhar() {
+      mapa = L.mapaDias(dados.jogos, dados.dias);
+      serie = A.porDia(dados.jogos, L.dataDe);
+      mediaTempoMs = A.mediana(dados.jogos.map(j => j.duracaoMs)) || 0;
+      resumo(); evolucao(); calendario(); detalhe();
+    }
+    const atualizar = async () => {
+      try { dados = simulador ? local() : await carregar(); escolhido ||= dados.jogos.map(j => L.dataDe(j.fim)).sort().pop() || null; desenhar(); }
+      catch (e) { console.error(e); avisar('Não consegui carregar os dados.'); }
+      selo();
+    };
     // Recado apagado depois de ouvido também gera aviso; listar de novo é barato.
     if (!simulador) N.ouvir(() => { atualizar(); conversa.atualizar(); });
     atualizar();
