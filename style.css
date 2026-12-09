@@ -369,3 +369,30 @@ body { overflow:hidden; -webkit-tap-highlight-color:transparent; user-select:non
 .bandeira-tira img { position:absolute; left:0; top:0; max-width:none }
 @keyframes tremula { 0%,100% { transform:translateY(calc(var(--a) * -1)) } 50% { transform:translateY(var(--a)) } }
 @media (prefers-reduced-motion:reduce) { .bandeira-tira { animation:none } }
+
+/* Baú: última fase de cada mapa. Brilho bem leve; quando já dá para abrir, uma seta dourada flutua sobre ele. */
+.node-bau { position:absolute; z-index:2; width:30%; aspect-ratio:1.1; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle,#fff3a626 0,transparent 66%); pointer-events:none; animation:bauRespira 2.4s ease-in-out infinite }
+.node-bau.pronto { pointer-events:auto; cursor:pointer; background:radial-gradient(circle,#fff3a645 0,transparent 66%) }
+.node-bau.pronto::before { content:"▼"; position:absolute; left:50%; top:8%; color:#ffc61a; font-size:26px; line-height:1; text-shadow:0 2px 0 #7a4a1d,0 0 3px #fff; animation:bauSeta 1.3s ease-in-out infinite }
+@keyframes bauRespira { 50% { opacity:.55 } }
+@keyframes bauSeta { 0%,100% { transform:translate(-50%,0) } 50% { transform:translate(-50%,-12px) } }
+.bau-screen { background-image:url("ilustracoes/fundo-partida.jpg"); background-position:center }
+.bau-screen .win-body { justify-content:center; gap:14px }
+.bau-grande { display:grid; width:min(62vw,250px); padding:0; border:0; background:none; cursor:pointer; filter:drop-shadow(0 4px 4px #0004); animation:bauFlutua 2.2s ease-in-out infinite }
+.bau-img { grid-area:1 / 1; width:100%; display:block; transition:opacity .25s }
+.bau-aberto { opacity:0 }
+@keyframes bauFlutua { 50% { transform:translateY(-16px) } }
+.bau-screen.tremendo .bau-grande { animation:bauTreme .45s linear }
+@keyframes bauTreme { 0%,100% { transform:rotate(0) } 20% { transform:rotate(-7deg) } 40% { transform:rotate(7deg) } 60% { transform:rotate(-5deg) } 80% { transform:rotate(5deg) } }
+.bau-screen.aberto .bau-grande { animation:bauAbre .5s cubic-bezier(.2,1.5,.4,1) }
+.bau-screen.aberto .bau-fechado { opacity:0 }
+.bau-screen.aberto .bau-aberto { opacity:1 }
+@keyframes bauAbre { 0% { transform:scale(.88) } 100% { transform:scale(1) } }
+.bau-sombra { width:min(46vw,190px); height:16px; margin-top:-8px; border-radius:50%; background:radial-gradient(#0005,transparent 70%); animation:bauSombra 2.2s ease-in-out infinite }
+@keyframes bauSombra { 50% { transform:scale(.8); opacity:.6 } }
+.bau-screen.aberto .bau-sombra, .bau-screen.tremendo .bau-sombra { animation:none }
+.bau-screen .rays { opacity:0 }
+.bau-screen.party .rays { animation:raysIn .8s ease-out .2s forwards, spin 14s linear infinite }
+@media (prefers-reduced-motion:reduce) { .node-bau,.node-bau::before,.bau-grande,.bau-sombra { animation:none } }
+.bau-screen .wood-title { position:relative; z-index:6; transition:margin .4s }
+.bau-screen.aberto .wood-title { margin-bottom:0 }

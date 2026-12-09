@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b6274">
   <title>Sudoku das Cores — Theo</title>
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=28">
   <link rel="manifest" href="manifest-theo.json">
   <link rel="preload" as="image" href="ilustracoes/abertura-vasco.jpg">
   <link rel="apple-touch-icon" href="icone-180.png">
@@ -32,6 +32,12 @@
     <button class="trail-recados" id="abrir-recados" type="button" aria-label="Recados do papai" hidden>💬<i id="recado-novo" hidden></i></button>
     <div class="trail-scroll"><div class="trail-map" id="mapa"><img src="ilustracoes/trilha-vasco.jpg" alt=""></div></div>
     <button class="next trail-play" id="jogar" type="button">Jogar <span aria-hidden="true">▶</span></button>
+  </section>
+
+  <section class="phone win-screen bau-screen" id="tela-bau" aria-label="Baú do tesouro"><div class="rays" aria-hidden="true"></div><div class="fx" aria-hidden="true"></div>
+    <div class="win-body"><h2 class="wood-title" id="bau-texto">Toque no baú!</h2>
+      <button class="bau-grande" id="bau-grande" type="button" aria-label="Abrir o baú"><img class="bau-img bau-fechado" src="ilustracoes/bau-fechado.png" alt=""><img class="bau-img bau-aberto" src="ilustracoes/bau-aberto.png" alt=""></button><span class="bau-sombra" aria-hidden="true"></span>
+      <button class="next" id="bau-ok" type="button" hidden>Ver o novo mapa <span aria-hidden="true">▶</span></button></div>
   </section>
 
   <section class="phone game-screen play-screen" id="tela-partida" data-set="frutas" aria-label="Partida">
@@ -72,7 +78,7 @@
   <script src="recados.js?v=2"></script>
   <script src="nuvem.js?v=2"></script>
   <script src="conversa.js?v=2"></script>
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=19"></script>
   <script>
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   // Pareamento (uma vez) e envio dos dados do dia ao celular do pai.

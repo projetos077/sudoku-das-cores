@@ -12,12 +12,39 @@
   const dataLocal = (d = new Date()) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-  const estadoInicial = () => ({ concluidos: [], pacote: null, fila: [], posicao: 0 });
+  const estadoInicial = () => ({ concluidos: [], pacote: null, fila: [], posicao: 0, baus: [] });
+
+  // Mapas da trilha: quantos dias tem cada um. Depois do último dia de cada mapa vem o baú (a última fase);
+  // abrir o baú libera o mapa seguinte. Depois do último mapa, volta ao primeiro.
+  const DIAS_DOS_MAPAS = [14, 11];
+  // n-ésimo trecho (1, 2, ...): mapa usado e primeiro/último dia dele. O baú n fica depois do dia `fim`.
+  function trecho(n) {
+    let ini = 1;
+    for (let i = 1; ; i++) {
+      const mapa = (i - 1) % DIAS_DOS_MAPAS.length, fim = ini + DIAS_DOS_MAPAS[mapa] - 1;
+      if (i === n) return { n, mapa, ini, fim };
+      ini = fim + 1;
+    }
+  }
+  function mapaDoDia(dia) {
+    for (let n = 1; ; n++) { const t = trecho(n); if (dia <= t.fim) return t; }
+  }
+  // Baú que já pode ser aberto (mapa concluído, baú ainda fechado) ou null.
+  function bauPendente(estado) {
+    const baus = estado.baus || [];
+    for (let n = 1; trecho(n).fim <= estado.concluidos.length; n++) if (!baus.includes(n)) return n;
+    return null;
+  }
+  // Abrir o baú vale como a etapa do dia: o dia seguinte do mapa novo só abre em outra data.
+  const abrirBau = (estado, n, hoje) => ({ ...estado, baus: [...new Set([...(estado.baus || []), n])], bauEm: hoje });
 
   // Um nó por data: depois de concluir, o próximo só abre em outra data.
   function situacao(estado, hoje) {
     const ultimo = estado.concluidos[estado.concluidos.length - 1];
     const dia = estado.concluidos.length + 1;
+    const bau = bauPendente(estado);
+    if (bau) return { modo: 'bau', dia, bau };
+    if (ultimo && estado.bauEm === hoje) return { modo: 'amanha', dia: ultimo.dia };
     if (ultimo && ultimo.data === hoje) return { modo: 'amanha', dia: ultimo.dia };
     return { modo: 'jogar', dia };
   }
@@ -61,6 +88,8 @@
   const reiniciar = (estado, dia) => ({
     ...estado,
     concluidos: estado.concluidos.filter(c => c.dia < dia),
+    baus: (estado.baus || []).filter(n => trecho(n).fim < dia),
+    bauEm: null, // reiniciar libera o dia já hoje
     pacote: estado.pacote && estado.pacote.dia >= dia ? null : estado.pacote,
   });
 
@@ -109,7 +138,7 @@
     return n;
   }
 
-  const Logica = { LIMITE_ERROS, LIMITE_MEDIA_MS, JOGOS_POR_DIA, AVISO_ERROS_JOGO, ESTILOS, dataLocal, dataDe, estadoInicial, situacao, estiloDoJogo, pegarPacote, reiniciar, estrelas, estrelasJogo, mapaDias, estadoDoDia, sequenciaVerde, tempos };
+  const Logica = { DIAS_DOS_MAPAS, trecho, mapaDoDia, bauPendente, abrirBau, LIMITE_ERROS, LIMITE_MEDIA_MS, JOGOS_POR_DIA, AVISO_ERROS_JOGO, ESTILOS, dataLocal, dataDe, estadoInicial, situacao, estiloDoJogo, pegarPacote, reiniciar, estrelas, estrelasJogo, mapaDias, estadoDoDia, sequenciaVerde, tempos };
   if (typeof module !== 'undefined') module.exports = Logica;
   else raiz.Logica = Logica;
 })(this);

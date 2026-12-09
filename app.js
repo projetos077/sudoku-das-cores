@@ -4,7 +4,12 @@
   const CHAVE = 'sudoku-cores-theo-v2';
   const $ = s => document.querySelector(s);
   // Pedras da trilha (em % da imagem), de baixo para cima.
-  const PEDRAS = [[540,1858],[652,1700],[546,1560],[420,1330],[519,1222],[673,1128],[710,1005],[610,920],[583,812],[519,693],[617,612],[706,520],[633,454],[563,357]];
+  // Mapas da trilha (ordem = L.DIAS_DOS_MAPAS). pedras: uma por dia, de baixo para cima; bau: onde fica o baú desenhado. Coordenadas em W×H.
+  const MAPAS = [
+    { img: 'ilustracoes/trilha-vasco.jpg', W: 1143, H: 2000, bau: [598, 231], pedras: [[540,1858],[652,1700],[546,1560],[420,1330],[519,1222],[673,1128],[710,1005],[610,920],[583,812],[519,693],[617,612],[706,520],[633,454],[563,357]] },
+    { img: 'ilustracoes/trilha-aventura.jpg', W: 1080, H: 1890, bau: [555, 150], pedras: [[508,1753],[579,1505],[629,1365],[593,1245],[497,1090],[475,948],[522,790],[522,611],[522,467],[530,342],[530,243]] },
+  ];
+  let mapaAtual = 0;
   // ---------- estado salvo ----------
   let memoria = null;
   const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || L.estadoInicial(); } catch { return memoria || L.estadoInicial(); } };
@@ -37,27 +42,42 @@
   // ---------- trilha ----------
   function desenharTrilha() {
     const estado = ler(), sit = L.situacao(estado, L.dataLocal());
-    const mapa = $('#mapa'), pagina = Math.floor((sit.dia - 1) / PEDRAS.length);
-    mapa.querySelectorAll('.node').forEach(n => n.remove());
-    PEDRAS.forEach(([x, y], i) => {
-      const dia = pagina * PEDRAS.length + i + 1, feito = estado.concluidos.find(c => c.dia === dia);
+    // Mapa mostrado: o do dia de hoje; com o baú pendente, ainda o mapa concluído; baú aberto no mesmo dia, já o mapa novo.
+    let ref = sit.dia;
+    if (sit.modo === 'bau') ref = estado.concluidos.length;
+    else if (sit.modo === 'amanha' && L.mapaDoDia(ref).fim === ref) ref++;
+    const tr = L.mapaDoDia(ref), M = MAPAS[tr.mapa], mapa = $('#mapa'), img = mapa.querySelector(':scope > img');
+    mapaAtual = tr.mapa;
+    if (img.getAttribute('src') !== M.img) img.src = M.img;
+    mapa.querySelectorAll('.bandeira-tira').forEach(t => { t.style.display = tr.mapa === 0 ? '' : 'none'; }); // a bandeira que balança é só do mapa 1
+    mapa.querySelectorAll('.node, .node-bau').forEach(n => n.remove());
+    const pos = (n, [x, y]) => { n.style.left = (x / M.W * 100).toFixed(1) + '%'; n.style.top = (y / M.H * 100).toFixed(1) + '%'; };
+    M.pedras.forEach((p, i) => {
+      const dia = tr.ini + i, feito = estado.concluidos.find(c => c.dia === dia);
       const hoje = sit.modo === 'jogar' && dia === sit.dia;
       const n = document.createElement('span');
       n.className = 'node ' + (feito ? 'done' : hoje ? 'today' : 'locked');
-      n.style.left = (x / 1143 * 100).toFixed(1) + '%'; n.style.top = (y / 2000 * 100).toFixed(1) + '%';
+      pos(n, p);
       n.setAttribute('aria-label', `Dia ${dia}: ${feito ? 'concluído' : hoje ? 'hoje' : 'fechado'}`);
       n.textContent = feito || hoje ? dia : '🔒';
       if (feito) { const s = document.createElement('span'); s.className = 'node-stars'; s.textContent = '★'.repeat(feito.estrelas.total); n.append(s); }
       mapa.append(n);
     });
+    // O baú do topo é a última fase: pulsa sempre; quando o mapa está concluído, pulsa forte e dá para tocar.
+    const bau = document.createElement('span'), pronto = sit.modo === 'bau';
+    bau.className = 'node-bau' + (pronto ? ' pronto' : '');
+    pos(bau, M.bau);
+    bau.setAttribute('aria-label', pronto ? 'Baú: toque para abrir' : 'Baú: última fase do mapa');
+    if (pronto) { bau.setAttribute('role', 'button'); bau.tabIndex = 0; bau.onclick = () => mostrarBau(sit.bau); }
+    mapa.append(bau);
     // Recados: depois do dia concluído (NORMA 4); bolinha quando há recado novo do papai.
     $('#abrir-recados').hidden = sit.modo !== 'amanha';
     if (sit.modo === 'amanha') window.Recados.deQuem('pai').then(r => { $('#recado-novo').hidden = !r.some(x => !x.ouvido_em); }).catch(() => {});
     const jogar = $('#jogar');
     jogar.disabled = sit.modo === 'amanha';
-    jogar.innerHTML = sit.modo === 'amanha' ? 'Até amanhã <span aria-hidden="true">🌙</span>' : 'Jogar <span aria-hidden="true">▶</span>';
-    const rolar = $('.trail-scroll'), img = mapa.querySelector('img');
-    const descer = () => { const alvo = mapa.querySelector('.today') || [...mapa.querySelectorAll('.done')].pop(); rolar.scrollTop = alvo ? alvo.offsetTop - rolar.clientHeight * .6 : rolar.scrollHeight; };
+    jogar.innerHTML = sit.modo === 'amanha' ? 'Até amanhã <span aria-hidden="true">🌙</span>' : sit.modo === 'bau' ? 'Abrir o baú <span aria-hidden="true">🎁</span>' : 'Jogar <span aria-hidden="true">▶</span>';
+    const rolar = $('.trail-scroll');
+    const descer = () => { const alvo = mapa.querySelector('.node-bau.pronto') || mapa.querySelector('.today') || [...mapa.querySelectorAll('.done')].pop(); rolar.scrollTop = alvo ? alvo.offsetTop - rolar.clientHeight * .6 : rolar.scrollHeight; };
     img.complete ? descer() : img.addEventListener('load', descer, { once: true });
   }
 
@@ -74,6 +94,7 @@
       img.src = src; img.alt = '';
       img.style.cssText = `width:${W / larg * 100}%;transform:translate(${-x / W * 100}%,${-Y0 / H * 100}%)`;
       t.append(img);
+      t.style.display = mapaAtual === 0 ? '' : 'none';
       mapa.append(t);
     }
   })();
@@ -103,6 +124,7 @@
   function comecarPartida() {
     let estado = ler();
     const sit = L.situacao(estado, L.dataLocal());
+    if (sit.modo === 'bau') return mostrarBau(sit.bau);
     if (sit.modo !== 'jogar') return desenharTrilha();
     if (!estado.pacote || estado.pacote.dia !== sit.dia) { estado = L.pegarPacote(estado, sit.dia, JOGOS.length); salvar(estado); }
     const n = estado.pacote.partidas.length + 1, indice = estado.pacote.jogos[n - 1], j = JOGOS[indice];
@@ -249,6 +271,14 @@
   }
 
   // ---------- vitória ----------
+  // Confete (só na vitória do dia), fogos e moedas na tela de festa.
+  function particulas(fx, confete) {
+    const cores = ['#087bf5', '#ffc400', '#19c83d', '#b515e5', '#ff6941'], r = (a, b) => a + Math.random() * (b - a);
+    if (confete) for (let i = 0; i < 70; i++) { const c = document.createElement('i'); c.className = 'confetti'; c.style.cssText = `left:${r(0,100)}%;background:${cores[i%5]};--d:${r(2.2,3.6)}s;--w:${r(0,1.6)}s;--x:${r(-60,60)}px;--r:${r(360,1080)}deg`; fx.append(c); }
+    [[25,22,.2],[75,18,.6],[50,12,1.1],[20,40,1.6],[80,38,2]].forEach(([x, y, w], k) => { for (let i = 0; i < 14; i++) { const b = document.createElement('i'), a = i / 14 * Math.PI * 2, d = r(45, 70); b.className = 'burst'; b.style.cssText = `left:${x}%;top:${y}%;--c:${cores[(k+i)%4]};--w:${w}s;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`; fx.append(b); } });
+    for (let i = 0; i < 16; i++) { const c = document.createElement('i'); c.className = 'coin'; c.style.cssText = `--w:${.4+i*.12}s;--x:${r(-120,140)}px;--y:${r(-260,-140)}px`; fx.append(c); }
+  }
+
   function vitoria(est, partidas) {
     mostrar('tela-vitoria');
     const tv = $('#tela-vitoria'), fx = tv.querySelector('.fx');
@@ -263,14 +293,34 @@
     tv.classList.remove('party'); void tv.offsetWidth; tv.classList.add('party');
     fx.replaceChildren();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const cores = ['#087bf5', '#ffc400', '#19c83d', '#b515e5', '#ff6941'], r = (a, b) => a + Math.random() * (b - a);
-    for (let i = 0; i < 70; i++) { const c = document.createElement('i'); c.className = 'confetti'; c.style.cssText = `left:${r(0,100)}%;background:${cores[i%5]};--d:${r(2.2,3.6)}s;--w:${r(0,1.6)}s;--x:${r(-60,60)}px;--r:${r(360,1080)}deg`; fx.append(c); }
-    [[25,22,.2],[75,18,.6],[50,12,1.1],[20,40,1.6],[80,38,2]].forEach(([x, y, w], k) => { for (let i = 0; i < 14; i++) { const b = document.createElement('i'), a = i / 14 * Math.PI * 2, d = r(45, 70); b.className = 'burst'; b.style.cssText = `left:${x}%;top:${y}%;--c:${cores[(k+i)%4]};--w:${w}s;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`; fx.append(b); } });
-    for (let i = 0; i < 16; i++) { const c = document.createElement('i'); c.className = 'coin'; c.style.cssText = `--w:${.4+i*.12}s;--x:${r(-120,140)}px;--y:${r(-260,-140)}px`; fx.append(c); }
+    particulas(fx, true);
     vibrar([90, 60, 90, 60, 250]);
     [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tom(f, .15 + i * .14 + (i > 3 ? .1 : 0), i === 5 ? .7 : .25, .18));
   }
   $('#ate-amanha').addEventListener('click', abrirRecados);
+
+  // ---------- baú (última fase do mapa) ----------
+  // O Theo toca no baú: a tampa abre, saem moedas e o mapa seguinte é liberado. Sem tempo, erros nem estrelas.
+  function mostrarBau(n) {
+    const tb = $('#tela-bau'), grande = $('#bau-grande'), ok = $('#bau-ok');
+    tb.classList.remove('tremendo', 'aberto', 'party'); tb.querySelector('.fx').replaceChildren();
+    $('#bau-texto').textContent = 'Toque no baú!'; ok.hidden = true; grande.disabled = false;
+    grande.onclick = () => {
+      grande.disabled = true;
+      salvar(L.abrirBau(ler(), n, L.dataLocal())); // abriu: o mapa novo já fica liberado, mesmo se o app fechar agora
+      tb.classList.add('tremendo'); // o baú treme e, em seguida, abre
+      setTimeout(() => {
+        tb.classList.replace('tremendo', 'aberto'); tb.classList.add('party');
+        $('#bau-texto').textContent = 'Mapa novo liberado!';
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) particulas(tb.querySelector('.fx'), false);
+        vibrar([90, 60, 90, 60, 250]);
+        [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tom(f, .15 + i * .14 + (i > 3 ? .1 : 0), i === 5 ? .7 : .25, .18));
+      }, 450);
+      setTimeout(() => { ok.hidden = false; }, 2000);
+    };
+    ok.onclick = () => { desenharTrilha(); mostrar('tela-trilha'); };
+    mostrar('tela-bau');
+  }
 
   // ---------- recados ----------
   // Conversa no estilo WhatsApp (conversa.js): o Theo grava, envia, ouve o que mandou e vê ✓✓ quando o papai ouve.
