@@ -104,20 +104,6 @@
   const paleta = [...document.querySelectorAll('#paleta button:not(.eraser)')];
   let jogo = null; // { dia, n, indice, pistas, solucao, vals, erros, cor, sel, descobertas, moedas, inicio, gastoMs, desde, fimMs }
 
-  // 6º estilo (brinquedos): carrinho, patinho, bloco e pião em SVG, um por cor.
-  const LINHA = 'stroke="#173b54" stroke-width="2.4" stroke-linejoin="round"';
-  [
-    `<path d="M3 27v-6q0-3 3-3h6l4-6h10q2 0 3 2l3 4h2q3 0 3 3v6z" fill="var(--blue)" ${LINHA}/><path d="M17 14h8l3 4H14z" fill="#d8f2ff" ${LINHA}/><circle cx="11" cy="28" r="4.6" fill="#173b54"/><circle cx="29" cy="28" r="4.6" fill="#173b54"/><circle cx="11" cy="28" r="1.8" fill="#e8e8e8"/><circle cx="29" cy="28" r="1.8" fill="#e8e8e8"/>`,
-    `<ellipse cx="22" cy="26" rx="14" ry="8.5" fill="var(--yellow)" ${LINHA}/><path d="M18 24q6 5 11-1" fill="none" ${LINHA}/><circle cx="14" cy="14" r="7.5" fill="var(--yellow)" ${LINHA}/><path d="M7 13l-6 2.5 6 2.5z" fill="#ff8a1f" ${LINHA}/><circle cx="12.5" cy="12.5" r="1.7" fill="#173b54"/>`,
-    `<rect x="6" y="6" width="28" height="28" rx="5" fill="var(--green)" ${LINHA}/><rect x="10" y="10" width="20" height="20" rx="3" fill="#fff" opacity=".4"/><path d="M15 28l5-14 5 14M17 23h6" fill="none" stroke="#173b54" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
-    `<rect x="18.3" y="2" width="3.4" height="8" rx="1.5" fill="#c58a4a" ${LINHA}/><path d="M20 9q14 3 14 12q0 4-14 16q-14-12-14-16q0-9 14-12z" fill="var(--purple)" ${LINHA}/><path d="M7.5 17.5q12.5 5 25 0M7 24q13 5 26 0" fill="none" stroke="#fff" stroke-width="2.4" opacity=".7"/>`,
-  ].forEach((desenho, k) => {
-    const t = document.createElement('template');
-    t.dataset.set = 'brinquedos'; t.dataset.k = k;
-    t.innerHTML = `<svg class="piece" viewBox="0 0 40 40" aria-hidden="true">${desenho}</svg>`;
-    tela.append(t);
-  });
-
   const peca = k => tela.querySelector(`template[data-set="${tela.dataset.set}"][data-k="${k}"]`).content.cloneNode(true);
   const resolvido = () => jogo.vals.every((v, i) => v === jogo.solucao[i]);
 
